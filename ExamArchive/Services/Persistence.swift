@@ -25,6 +25,15 @@ final class ArchiveStore {
             return
         }
 
+        guard AppIdentity.canUsePrivateCloudKit else {
+            storeLogger.log("没有开发者 Team ID 或 CloudKit 容器权限，直接使用本机备用库")
+            let fallback = Self.fallbackContainer(schema: schema, reason: AppIdentity.localStoreReason)
+            container = fallback.container
+            mode = fallback.mode
+            didMigrate = false
+            return
+        }
+
         let cloud = ModelConfiguration(
             schema: schema,
             cloudKitDatabase: .private(AppIdentity.cloudKitContainerID)
@@ -42,22 +51,23 @@ final class ArchiveStore {
             return
         } catch {
             storeLogger.error("CloudKit 私有库不可用：\(error.localizedDescription, privacy: .public)")
-            let local = ModelConfiguration("ExamArchiveLocal", schema: schema, cloudKitDatabase: .none)
-            if let localContainer = try? ModelContainer(for: schema, configurations: [local]) {
-                container = localContainer
-                mode = .local(reason: error.localizedDescription)
-                didMigrate = false
-                return
-            }
-            let memory = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-            if let memoryContainer = try? ModelContainer(for: schema, configurations: [memory]) {
-                container = memoryContainer
-                mode = .memory(reason: error.localizedDescription)
-                didMigrate = false
-                return
-            }
-            fatalError("连临时档案库也没有创建成功。")
+            let fallback = Self.fallbackContainer(schema: schema, reason: error.localizedDescription)
+            container = fallback.container
+            mode = fallback.mode
+            didMigrate = false
         }
+    }
+
+    private static func fallbackContainer(schema: Schema, reason: String) -> (container: ModelContainer, mode: RuntimeStoreMode) {
+        let local = ModelConfiguration("ExamArchiveLocal", schema: schema, cloudKitDatabase: .none)
+        if let localContainer = try? ModelContainer(for: schema, configurations: [local]) {
+            return (localContainer, .local(reason: reason))
+        }
+        let memory = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        if let memoryContainer = try? ModelContainer(for: schema, configurations: [memory]) {
+            return (memoryContainer, .memory(reason: reason))
+        }
+        fatalError("连临时档案库也没有创建成功。")
     }
 
     /// 启用 iCloud 之前存进备用库的档案，在私有库可用后按 UUID 搬一次。搬成功才删备用库。

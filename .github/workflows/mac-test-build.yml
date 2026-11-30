@@ -36,6 +36,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             ENABLE_HARDENED_RUNTIME=NO \
             ENABLE_APP_SANDBOX=NO \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS=EXAMARCHIVE_UNSIGNED \
             build
 
       - name: Zip the app
@@ -70,7 +71,7 @@ jobs:
             '' \
             '解压后得到 ExamArchive.app。若系统提示无法验证开发者或已损坏，在访达里按住 Control 点按应用，选择「打开」，再确认一次。' \
             '' \
-            '不需要 Apple Developer Program、公证或 TestFlight。这个包没有开发者签名，iCloud 私有库可能打不开；登录 Apple ID 后，用 Xcode 签名运行的版本才会同步。打不开私有库时，应用会改用本机备用库。' \
+            '不需要 Apple Developer Program、公证或 TestFlight。这个包没有开发者签名，启动时不会打开 CloudKit，档案只保存在本机备用库。登录 Apple ID 后，用 Xcode 选择 Team 并打开 iCloud 的版本才会同步到私有库。' \
             '' \
             '不包含可安装的 iPhone 包。')"
           gh release create "${tag}" dist/ExamArchive-macOS.zip \

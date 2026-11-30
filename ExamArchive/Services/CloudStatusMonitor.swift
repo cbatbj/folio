@@ -13,11 +13,24 @@ final class CloudStatusMonitor {
 
     init(storeMode: RuntimeStoreMode) {
         self.storeMode = storeMode
+        if case .cloudKit = storeMode, AppIdentity.canUsePrivateCloudKit {
+            detail = "正在检查 iCloud…"
+        } else {
+            accountStatus = .couldNotDetermine
+            detail = "未连接 CloudKit。档案保存在这台设备上。"
+        }
     }
 
     func refresh() async {
         if AppIdentity.isRunningTests {
             detail = "单元测试不连接 iCloud。"
+            checkedAt = Date()
+            return
+        }
+        guard case .cloudKit = storeMode, AppIdentity.canUsePrivateCloudKit else {
+            accountStatus = .couldNotDetermine
+            lastError = nil
+            detail = "这个安装包没有可用的开发者签名，因此不会连接 CloudKit，也不会启动 iCloud 镜像。档案保存在本机。要写入私有库，请在 Xcode 里选择 Team，打开 iCloud 与 CloudKit，容器使用 \(AppIdentity.cloudKitContainerID)，再用已登录的 Apple ID 运行。"
             checkedAt = Date()
             return
         }

@@ -135,3 +135,34 @@ final class TrendBuilderTests: XCTestCase {
         Formatters.noon(year, month, day)!
     }
 }
+
+final class CloudKitSigningTests: XCTestCase {
+    private let container = AppIdentity.cloudKitContainerID
+
+    func testEmptyTeamNeverOpensCloudKit() {
+        let entitlements: [String: Any] = [
+            "com.apple.developer.icloud-container-identifiers": [container],
+            "com.apple.developer.icloud-services": ["CloudKit"]
+        ]
+        XCTAssertFalse(CloudKitSigning.allowsPrivateContainer(teamID: nil, entitlements: entitlements, containerID: container))
+        XCTAssertFalse(CloudKitSigning.allowsPrivateContainer(teamID: "", entitlements: entitlements, containerID: container))
+        XCTAssertFalse(CloudKitSigning.allowsPrivateContainer(teamID: "   ", entitlements: entitlements, containerID: container))
+    }
+
+    func testTeamWithoutCloudKitEntitlementStaysLocal() {
+        XCTAssertFalse(CloudKitSigning.allowsPrivateContainer(teamID: "ABCDE12345", entitlements: [:], containerID: container))
+        let other: [String: Any] = [
+            "com.apple.developer.icloud-container-identifiers": ["iCloud.example.other"],
+            "com.apple.developer.icloud-services": ["CloudKit"]
+        ]
+        XCTAssertFalse(CloudKitSigning.allowsPrivateContainer(teamID: "ABCDE12345", entitlements: other, containerID: container))
+    }
+
+    func testSignedTeamWithPrivateContainerIsAllowed() {
+        let entitlements: [String: Any] = [
+            "com.apple.developer.icloud-container-identifiers": [container],
+            "com.apple.developer.icloud-services": "CloudKit"
+        ]
+        XCTAssertTrue(CloudKitSigning.allowsPrivateContainer(teamID: "ABCDE12345", entitlements: entitlements, containerID: container))
+    }
+}
