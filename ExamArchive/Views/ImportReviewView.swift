@@ -90,6 +90,7 @@ struct ImportReviewView: View {
                 .background(.ultraThinMaterial)
             }
         }
+        .environment(\.locale, Locale(identifier: "zh-CN"))
         .interactiveDismissDisabled(true)
         .confirmationDialog("放弃这次导入？", isPresented: $confirmDiscard, titleVisibility: .visible) {
             Button("放弃", role: .destructive) { importer.discardDraft() }
@@ -162,7 +163,7 @@ struct ImportReviewView: View {
             labeled("标题") {
                 TextField("例如：血液检查", text: titleBinding)
             }
-            DatePicker("检查日期", selection: dateBinding, displayedComponents: .date)
+            ChineseDatePicker(title: "检查日期", selection: dateBinding)
             Picker("检查类型", selection: typeBinding) {
                 ForEach(ExamType.allCases) { type in
                     Text(type.title).tag(type)

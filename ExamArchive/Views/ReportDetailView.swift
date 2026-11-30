@@ -68,8 +68,9 @@ struct ReportDetailView: View {
                     }
                 }
             }
+            .environment(\.locale, Locale(identifier: "zh-CN"))
             #if os(macOS)
-            .frame(minWidth: 720, minHeight: 640)
+            .frame(minWidth: 720, minHeight: 480)
             #endif
         }
         .modifier(
@@ -99,8 +100,9 @@ struct ReportDetailView: View {
                         }
                 }
             }
+            .environment(\.locale, Locale(identifier: "zh-CN"))
             #if os(macOS)
-            .frame(minWidth: 640, minHeight: 520)
+            .frame(minWidth: 640, minHeight: 480)
             #endif
         }
         .confirmationDialog("删除这份档案？", isPresented: $confirmDelete, titleVisibility: .visible) {

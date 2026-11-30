@@ -23,14 +23,27 @@ struct MetricEditorSheet: View {
         return RangeStatus.evaluate(value: ValueParser.number(from: valueText), low: range.low, high: range.high)
     }
 
+    private var titleText: String { metricID == nil ? "添加指标" : "编辑指标" }
+    private var canSave: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !valueText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     var body: some View {
+        #if os(macOS)
+        macBody
+        #else
+        iosBody
+        #endif
+    }
+
+    #if os(iOS)
+    private var iosBody: some View {
         NavigationStack {
             Form {
                 Section {
                     TextField("名称", text: $name)
-                        #if os(iOS)
                         .textInputAutocapitalization(.never)
-                        #endif
                     TextField("结果", text: $valueText)
                     HStack {
                         TextField("单位", text: $unit)
@@ -41,7 +54,7 @@ struct MetricEditorSheet: View {
                         }
                     }
                     TextField("参考区间", text: $referenceText)
-                    DatePicker("日期", selection: $date, displayedComponents: .date)
+                    ChineseDatePicker(title: "日期", selection: $date)
                 } footer: {
                     Text("判断：\(status.title)。没有写成上下限的文字会原样保存，但不会在趋势里标红。")
                 }
@@ -56,33 +69,91 @@ struct MetricEditorSheet: View {
                     }
                 }
             }
-            .navigationTitle(metricID == nil ? "添加指标" : "编辑指标")
-            #if os(iOS)
+            .navigationTitle(titleText)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("取消") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存", action: save)
-                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                                  || valueText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(!canSave)
                 }
             }
             .onAppear(perform: load)
-            .alert("没能保存", isPresented: Binding(
-                get: { errorText != nil },
-                set: { if !$0 { errorText = nil } }
-            )) {
-                Button("好") { errorText = nil }
-            } message: {
-                Text(errorText ?? "")
+            .alert("没能保存", isPresented: saveAlert, actions: { Button("好") { errorText = nil } }, message: { Text(errorText ?? "") })
+        }
+        .environment(\.locale, Locale(identifier: "zh-CN"))
+    }
+    #endif
+
+    private var macBody: some View {
+        MacSheetChrome(title: titleText, saveDisabled: !canSave, onCancel: { dismiss() }, onSave: save) {
+            VStack(alignment: .leading, spacing: 14) {
+                sheetField("名称") {
+                    TextField("例如白细胞计数", text: $name)
+                        .textFieldStyle(.roundedBorder)
+                }
+                sheetField("结果") {
+                    TextField("数值或文字", text: $valueText)
+                        .textFieldStyle(.roundedBorder)
+                }
+                sheetField("单位") {
+                    TextField("例如 g/L", text: $unit)
+                        .textFieldStyle(.roundedBorder)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: 6)], alignment: .leading, spacing: 6) {
+                        ForEach(AnalyteCatalog.commonUnits, id: \.self) { item in
+                            Button(item) { unit = item }
+                                .buttonStyle(.plain)
+                                .font(.caption)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .foregroundStyle(unit == item ? Color.white : Theme.ink)
+                                .background(unit == item ? Theme.accent : Theme.card, in: Capsule())
+                                .overlay {
+                                    Capsule().stroke(unit == item ? Color.clear : Theme.line, lineWidth: 1)
+                                }
+                        }
+                    }
+                }
+                sheetField("参考区间") {
+                    TextField("例如 3.5-9.5 或 <5.2", text: $referenceText)
+                        .textFieldStyle(.roundedBorder)
+                }
+                ChineseDatePicker(title: "日期", selection: $date)
+                Text("判断：\(status.title)。没有写成上下限的文字会原样保存，但不会在趋势里标红。")
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("常见项目")
+                    .font(.headline)
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], alignment: .leading, spacing: 8) {
+                        ForEach(AnalyteCatalog.all) { analyte in
+                            Button(analyte.canonicalName) { apply(analyte) }
+                                .buttonStyle(.plain)
+                                .font(.caption)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 5)
+                                .frame(maxWidth: .infinity)
+                                .background(Theme.card, in: Capsule())
+                                .overlay { Capsule().stroke(Theme.line) }
+                        }
+                    }
+                }
+                .frame(height: 168)
+                if metricID != nil {
+                    Button("删除这项指标", role: .destructive, action: deleteMetric)
+                }
             }
         }
-        #if os(macOS)
-        .frame(minWidth: 460, minHeight: 520)
-        #endif
+        .onAppear(perform: load)
+        .alert("没能保存", isPresented: saveAlert, actions: { Button("好") { errorText = nil } }, message: { Text(errorText ?? "") })
+    }
+
+    private var saveAlert: Binding<Bool> {
+        Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })
     }
 
     private func load() {
@@ -156,10 +227,19 @@ struct ReportInfoSheet: View {
     @State private var errorText: String?
 
     var body: some View {
+        #if os(macOS)
+        macBody
+        #else
+        iosBody
+        #endif
+    }
+
+    #if os(iOS)
+    private var iosBody: some View {
         NavigationStack {
             Form {
                 TextField("标题", text: $title)
-                DatePicker("检查日期", selection: $date, displayedComponents: .date)
+                ChineseDatePicker(title: "检查日期", selection: $date)
                 Picker("类型", selection: $type) {
                     ForEach(ExamType.allCases) { item in
                         Text(item.title).tag(item)
@@ -170,30 +250,52 @@ struct ReportInfoSheet: View {
                     .lineLimit(3...6)
             }
             .navigationTitle("编辑资料")
-            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("保存", action: save)
-                }
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("保存", action: save) }
             }
             .onAppear(perform: load)
-            .alert("没能保存", isPresented: Binding(
-                get: { errorText != nil },
-                set: { if !$0 { errorText = nil } }
-            )) {
-                Button("好") { errorText = nil }
-            } message: {
-                Text(errorText ?? "")
+            .alert("没能保存", isPresented: saveAlert, actions: { Button("好") { errorText = nil } }, message: { Text(errorText ?? "") })
+        }
+        .environment(\.locale, Locale(identifier: "zh-CN"))
+    }
+    #endif
+
+    private var macBody: some View {
+        MacSheetChrome(title: "编辑资料", onCancel: { dismiss() }, onSave: save) {
+            VStack(alignment: .leading, spacing: 14) {
+                sheetField("标题") {
+                    TextField("报告标题", text: $title)
+                        .textFieldStyle(.roundedBorder)
+                }
+                ChineseDatePicker(title: "检查日期", selection: $date)
+                sheetField("类型") {
+                    Picker("类型", selection: $type) {
+                        ForEach(ExamType.allCases) { item in
+                            Text(item.title).tag(item)
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                sheetField("机构") {
+                    TextField("医院或体检中心", text: $facility)
+                        .textFieldStyle(.roundedBorder)
+                }
+                sheetField("备注") {
+                    TextField("可选", text: $notes, axis: .vertical)
+                        .lineLimit(3...6)
+                        .textFieldStyle(.roundedBorder)
+                }
             }
         }
-        #if os(macOS)
-        .frame(minWidth: 440, minHeight: 420)
-        #endif
+        .onAppear(perform: load)
+        .alert("没能保存", isPresented: saveAlert, actions: { Button("好") { errorText = nil } }, message: { Text(errorText ?? "") })
+    }
+
+    private var saveAlert: Binding<Bool> {
+        Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })
     }
 
     private func load() {
@@ -221,5 +323,51 @@ struct ReportInfoSheet: View {
         } catch {
             errorText = error.localizedDescription
         }
+    }
+}
+
+private struct MacSheetChrome<Content: View>: View {
+    var title: String
+    var saveDisabled: Bool = false
+    var onCancel: () -> Void
+    var onSave: () -> Void
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                Button("取消", action: onCancel)
+                    .keyboardShortcut(.cancelAction)
+                Spacer(minLength: 8)
+                Text(title)
+                    .font(.headline)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                Button("保存", action: onSave)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(saveDisabled)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            Divider()
+            content()
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+        .frame(width: 500)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(Theme.paper)
+        .environment(\.locale, Locale(identifier: "zh-CN"))
+    }
+}
+
+private func sheetField<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    VStack(alignment: .leading, spacing: 6) {
+        Text(title)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(Theme.muted)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        content()
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

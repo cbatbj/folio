@@ -86,6 +86,52 @@ private struct CameraSheet: ViewModifier {
     }
 }
 
+struct ChineseDatePicker: View {
+    var title: String
+    @Binding var selection: Date
+    @State private var showCalendar = false
+
+    var body: some View {
+        #if os(macOS)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(Theme.muted)
+            Button {
+                showCalendar.toggle()
+            } label: {
+                HStack(spacing: 8) {
+                    Text(Formatters.day(selection))
+                        .foregroundStyle(Theme.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "calendar")
+                        .foregroundStyle(Theme.accent)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Theme.line)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(title)，\(Formatters.day(selection))")
+            .popover(isPresented: $showCalendar, arrowEdge: .bottom) {
+                DatePicker(title, selection: $selection, displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    .labelsHidden()
+                    .environment(\.locale, Locale(identifier: "zh-CN"))
+                    .padding(12)
+                    .frame(width: 320)
+            }
+        }
+        #else
+        DatePicker(title, selection: $selection, displayedComponents: .date)
+            .environment(\.locale, Locale(identifier: "zh-CN"))
+        #endif
+    }
+}
+
 enum LibraryRoute: Hashable {
     case report(UUID)
     case trend(String)

@@ -29,6 +29,7 @@ struct RootView: View {
             .sheet(item: $importer.draft) { draft in
                 ImportReviewView(draft: draft)
                     .environment(\.modelContext, modelContext)
+                    .environment(\.locale, Locale(identifier: "zh-CN"))
                     #if os(macOS)
                     .frame(minWidth: 640, minHeight: 720)
                     #endif
