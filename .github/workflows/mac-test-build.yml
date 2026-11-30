@@ -1,0 +1,85 @@
+name: Mac test build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mac-test-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: Build unsigned Mac app
+    runs-on: macos-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Show Xcode
+        run: xcodebuild -version
+
+      - name: Build ExamArchive for macOS
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ExamArchive.xcodeproj \
+            -scheme ExamArchive-Mac \
+            -configuration Release \
+            -destination "generic/platform=macOS" \
+            -derivedDataPath "${RUNNER_TEMP}/dd" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_ENTITLEMENTS="" \
+            ENABLE_HARDENED_RUNTIME=NO \
+            ENABLE_APP_SANDBOX=NO \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Zip the app
+        run: |
+          set -euo pipefail
+          app="${RUNNER_TEMP}/dd/Build/Products/Release/ExamArchive.app"
+          if [[ ! -d "${app}" ]]; then
+            echo "Release app was not produced at ${app}" >&2
+            find "${RUNNER_TEMP}/dd/Build/Products" -name '*.app' -print >&2
+            exit 1
+          fi
+          mkdir -p dist
+          ditto -c -k --keepParent "${app}" dist/ExamArchive-macOS.zip
+          ls -lh dist/ExamArchive-macOS.zip
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExamArchive-macOS
+          path: dist/ExamArchive-macOS.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="mac-${GITHUB_SHA::7}"
+          notes=$(cat <<'EOF'
+未签名的 macOS 测试包，仅供本机试用。
+
+解压后得到 ExamArchive.app。若系统提示无法验证开发者或已损坏，在访达里按住 Control 点按应用，选择「打开」，再确认一次。
+
+不需要 Apple Developer Program、公证或 TestFlight。这个包没有开发者签名，iCloud 私有库可能打不开；登录 Apple ID 后，用 Xcode 签名运行的版本才会同步。打不开私有库时，应用会改用本机备用库。
+
+不包含可安装的 iPhone 包。
+EOF
+)
+          gh release create "${tag}" dist/ExamArchive-macOS.zip \
+            --repo "${GITHUB_REPOSITORY}" \
+            --prerelease \
+            --title "Mac 测试包 ${GITHUB_SHA::7}" \
+            --notes "${notes}"

@@ -4,6 +4,19 @@
 
 仓库里只有虚构演示数据（临江市第一人民医院体检中心、青禾健康体检中心，受检者写的是「演示档案」）。不要放真实病历。
 
+代码仓库：[github.com/cbatbj/folio](https://github.com/cbatbj/folio)。
+
+## 下载 Mac 测试包
+
+推到 `main` 之后，GitHub Actions 会在 macOS 上编一个**未签名**的 `ExamArchive.app`，并打成 zip。不需要 Apple Developer Program、Developer ID、公证或 TestFlight。这个流程不提供可安装的 iPhone 包。
+
+1. 打开 [Actions](https://github.com/cbatbj/folio/actions/workflows/mac-test-build.yml)，进入最新一次成功的 **Mac test build**。页面底部的 Artifact 名为 **ExamArchive-macOS**，下载后解压得到 `ExamArchive.app`。
+2. 同一次运行也会发一个预发布版本，标签类似 `mac-` 加提交前 7 位。在 [Releases](https://github.com/cbatbj/folio/releases) 里下载 `ExamArchive-macOS.zip` 即可，不必进 Actions。
+
+若 macOS 提示「无法验证开发者」或「已损坏」：在访达里按住 **Control** 点按 `ExamArchive.app`，选择 **打开**，再确认一次。
+
+这个测试包没有开发者签名，所以 CloudKit 容器权限可能不被系统承认。应用启动后仍会检查 iCloud：**同步到私有库需要在系统设置里登录 Apple ID**，并且要用 Xcode 按下面的步骤签名运行。未签名包如果私有库打不开，会改用本机备用库，设置页会写明原因，已录入的档案不会因此崩溃。
+
 ## 用 Xcode 打开
 
 需要 macOS 上的 **Xcode 16 或更新版本**（iOS 17 / macOS 14 SDK）。
