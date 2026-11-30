@@ -3,24 +3,85 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 56;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		EA0000000000000000000012 /* ShareExtension.appex in Embed */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000010; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		EA0000000000000000000130 /* AppIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000108 /* AppIdentity.swift */; };
+		EA0000000000000000000131 /* ExamArchiveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000109 /* ExamArchiveApp.swift */; };
+		EA0000000000000000000132 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000010A /* Theme.swift */; };
+		EA0000000000000000000133 /* ExamReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000010D /* ExamReport.swift */; };
+		EA0000000000000000000134 /* ExamType.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000010E /* ExamType.swift */; };
+		EA0000000000000000000135 /* LabMetric.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000010F /* LabMetric.swift */; };
+		EA0000000000000000000136 /* AnalyteCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000111 /* AnalyteCatalog.swift */; };
+		EA0000000000000000000137 /* LabValueParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000112 /* LabValueParsing.swift */; };
+		EA0000000000000000000138 /* MetricParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000113 /* MetricParser.swift */; };
+		EA0000000000000000000139 /* CloudStatusMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000115 /* CloudStatusMonitor.swift */; };
+		EA000000000000000000013A /* Documents.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000116 /* Documents.swift */; };
+		EA000000000000000000013B /* ImportCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000117 /* ImportCoordinator.swift */; };
+		EA000000000000000000013C /* OCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000118 /* OCRService.swift */; };
+		EA000000000000000000013D /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000119 /* Persistence.swift */; };
+		EA000000000000000000013E /* SampleArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000011A /* SampleArchive.swift */; };
+		EA000000000000000000013F /* TrendBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000011B /* TrendBuilder.swift */; };
+		EA0000000000000000000140 /* Formatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000011D /* Formatters.swift */; };
+		EA0000000000000000000141 /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000011F /* CameraPicker.swift */; };
+		EA0000000000000000000142 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000120 /* Components.swift */; };
+		EA0000000000000000000143 /* Editors.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000121 /* Editors.swift */; };
+		EA0000000000000000000144 /* FilePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000122 /* FilePreviewView.swift */; };
+		EA0000000000000000000145 /* ImportReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000123 /* ImportReviewView.swift */; };
+		EA0000000000000000000146 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000124 /* LibraryView.swift */; };
+		EA0000000000000000000147 /* ReportDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000125 /* ReportDetailView.swift */; };
+		EA0000000000000000000148 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000126 /* RootView.swift */; };
+		EA0000000000000000000149 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000127 /* SettingsView.swift */; };
+		EA000000000000000000014A /* TrendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000128 /* TrendsView.swift */; };
+		EA000000000000000000014B /* AppIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000108 /* AppIdentity.swift */; };
+		EA000000000000000000014C /* ExamArchiveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000109 /* ExamArchiveApp.swift */; };
+		EA000000000000000000014D /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000010A /* Theme.swift */; };
+		EA000000000000000000014E /* ExamReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000010D /* ExamReport.swift */; };
+		EA000000000000000000014F /* ExamType.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000010E /* ExamType.swift */; };
+		EA0000000000000000000150 /* LabMetric.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000010F /* LabMetric.swift */; };
+		EA0000000000000000000151 /* AnalyteCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000111 /* AnalyteCatalog.swift */; };
+		EA0000000000000000000152 /* LabValueParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000112 /* LabValueParsing.swift */; };
+		EA0000000000000000000153 /* MetricParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000113 /* MetricParser.swift */; };
+		EA0000000000000000000154 /* CloudStatusMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000115 /* CloudStatusMonitor.swift */; };
+		EA0000000000000000000155 /* Documents.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000116 /* Documents.swift */; };
+		EA0000000000000000000156 /* ImportCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000117 /* ImportCoordinator.swift */; };
+		EA0000000000000000000157 /* OCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000118 /* OCRService.swift */; };
+		EA0000000000000000000158 /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000119 /* Persistence.swift */; };
+		EA0000000000000000000159 /* SampleArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000011A /* SampleArchive.swift */; };
+		EA000000000000000000015A /* TrendBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000011B /* TrendBuilder.swift */; };
+		EA000000000000000000015B /* Formatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000011D /* Formatters.swift */; };
+		EA000000000000000000015C /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000011F /* CameraPicker.swift */; };
+		EA000000000000000000015D /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000120 /* Components.swift */; };
+		EA000000000000000000015E /* Editors.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000121 /* Editors.swift */; };
+		EA000000000000000000015F /* FilePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000122 /* FilePreviewView.swift */; };
+		EA0000000000000000000160 /* ImportReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000123 /* ImportReviewView.swift */; };
+		EA0000000000000000000161 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000124 /* LibraryView.swift */; };
+		EA0000000000000000000162 /* ReportDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000125 /* ReportDetailView.swift */; };
+		EA0000000000000000000163 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000126 /* RootView.swift */; };
+		EA0000000000000000000164 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000127 /* SettingsView.swift */; };
+		EA0000000000000000000165 /* TrendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000128 /* TrendsView.swift */; };
+		EA0000000000000000000166 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000010B /* Assets.xcassets */; };
+		EA0000000000000000000167 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000106 /* PrivacyInfo.xcprivacy */; };
+		EA0000000000000000000168 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000010B /* Assets.xcassets */; };
+		EA0000000000000000000169 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000106 /* PrivacyInfo.xcprivacy */; };
+		EA000000000000000000016A /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000012D /* ShareViewController.swift */; };
+		EA000000000000000000016B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000012B /* PrivacyInfo.xcprivacy */; };
+		EA000000000000000000016C /* ParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA000000000000000000012F /* ParserTests.swift */; };
+		EA0000000000000000000012 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EA0000000000000000000010 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		EA0000000000000000000015 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = EA0000000000000000000001;
+			containerPortal = EA0000000000000000000001 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = EA0000000000000000000004;
 			remoteInfo = ShareExtension;
 		};
 		EA0000000000000000000016 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = EA0000000000000000000001;
+			containerPortal = EA0000000000000000000001 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = EA0000000000000000000003;
 			remoteInfo = ExamArchiveMac;
@@ -28,88 +89,177 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		EA0000000000000000000108 /* AppIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIdentity.swift; sourceTree = "<group>"; };
+		EA0000000000000000000109 /* ExamArchiveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExamArchiveApp.swift; sourceTree = "<group>"; };
+		EA000000000000000000010A /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		EA000000000000000000010B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		EA0000000000000000000102 /* ExamArchive-iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ExamArchive-iOS.entitlements; sourceTree = "<group>"; };
+		EA0000000000000000000103 /* ExamArchive-macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ExamArchive-macOS.entitlements; sourceTree = "<group>"; };
+		EA0000000000000000000104 /* Info-iOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info-iOS.plist; sourceTree = "<group>"; };
+		EA0000000000000000000105 /* Info-macOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info-macOS.plist; sourceTree = "<group>"; };
+		EA000000000000000000010D /* ExamReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExamReport.swift; sourceTree = "<group>"; };
+		EA000000000000000000010E /* ExamType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExamType.swift; sourceTree = "<group>"; };
+		EA000000000000000000010F /* LabMetric.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabMetric.swift; sourceTree = "<group>"; };
+		EA0000000000000000000111 /* AnalyteCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyteCatalog.swift; sourceTree = "<group>"; };
+		EA0000000000000000000112 /* LabValueParsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabValueParsing.swift; sourceTree = "<group>"; };
+		EA0000000000000000000113 /* MetricParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricParser.swift; sourceTree = "<group>"; };
+		EA0000000000000000000106 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		EA0000000000000000000115 /* CloudStatusMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudStatusMonitor.swift; sourceTree = "<group>"; };
+		EA0000000000000000000116 /* Documents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Documents.swift; sourceTree = "<group>"; };
+		EA0000000000000000000117 /* ImportCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportCoordinator.swift; sourceTree = "<group>"; };
+		EA0000000000000000000118 /* OCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRService.swift; sourceTree = "<group>"; };
+		EA0000000000000000000119 /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
+		EA000000000000000000011A /* SampleArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleArchive.swift; sourceTree = "<group>"; };
+		EA000000000000000000011B /* TrendBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendBuilder.swift; sourceTree = "<group>"; };
+		EA000000000000000000011D /* Formatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatters.swift; sourceTree = "<group>"; };
+		EA000000000000000000011F /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
+		EA0000000000000000000120 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		EA0000000000000000000121 /* Editors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editors.swift; sourceTree = "<group>"; };
+		EA0000000000000000000122 /* FilePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePreviewView.swift; sourceTree = "<group>"; };
+		EA0000000000000000000123 /* ImportReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportReviewView.swift; sourceTree = "<group>"; };
+		EA0000000000000000000124 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		EA0000000000000000000125 /* ReportDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportDetailView.swift; sourceTree = "<group>"; };
+		EA0000000000000000000126 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		EA0000000000000000000127 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		EA0000000000000000000128 /* TrendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendsView.swift; sourceTree = "<group>"; };
+		EA000000000000000000012F /* ParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParserTests.swift; sourceTree = "<group>"; };
+		EA000000000000000000012A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		EA000000000000000000012B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		EA000000000000000000012C /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
+		EA000000000000000000012D /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		EA000000000000000000000E /* ExamArchive.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ExamArchive.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EA000000000000000000000F /* ExamArchive.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ExamArchive.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EA0000000000000000000010 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		EA0000000000000000000011 /* ExamArchiveTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ExamArchiveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		EA0000000000000000000009 /* ios exceptions */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info-iOS.plist,
-				Info-macOS.plist,
-				ExamArchive-iOS.entitlements,
-				ExamArchive-macOS.entitlements,
+/* Begin PBXGroup section */
+		EA0000000000000000000107 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				EA0000000000000000000108 /* AppIdentity.swift */,
+				EA0000000000000000000109 /* ExamArchiveApp.swift */,
+				EA000000000000000000010A /* Theme.swift */,
 			);
-			target = EA0000000000000000000002;
+			path = App;
+			sourceTree = "<group>";
 		};
-		EA000000000000000000000A /* mac exceptions */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info-iOS.plist,
-				Info-macOS.plist,
-				ExamArchive-iOS.entitlements,
-				ExamArchive-macOS.entitlements,
+		EA000000000000000000010C /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				EA000000000000000000010D /* ExamReport.swift */,
+				EA000000000000000000010E /* ExamType.swift */,
+				EA000000000000000000010F /* LabMetric.swift */,
 			);
-			target = EA0000000000000000000003;
+			path = Models;
+			sourceTree = "<group>";
 		};
-		EA000000000000000000000B /* extension exceptions */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-				ShareExtension.entitlements,
+		EA0000000000000000000110 /* Parsing */ = {
+			isa = PBXGroup;
+			children = (
+				EA0000000000000000000111 /* AnalyteCatalog.swift */,
+				EA0000000000000000000112 /* LabValueParsing.swift */,
+				EA0000000000000000000113 /* MetricParser.swift */,
 			);
-			target = EA0000000000000000000004;
+			path = Parsing;
+			sourceTree = "<group>";
 		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
-/* Begin PBXFileSystemSynchronizedRootGroup section */
-		EA0000000000000000000006 /* ExamArchive */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				EA0000000000000000000009,
-				EA000000000000000000000A,
+		EA0000000000000000000114 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				EA0000000000000000000115 /* CloudStatusMonitor.swift */,
+				EA0000000000000000000116 /* Documents.swift */,
+				EA0000000000000000000117 /* ImportCoordinator.swift */,
+				EA0000000000000000000118 /* OCRService.swift */,
+				EA0000000000000000000119 /* Persistence.swift */,
+				EA000000000000000000011A /* SampleArchive.swift */,
+				EA000000000000000000011B /* TrendBuilder.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		EA000000000000000000011C /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				EA000000000000000000011D /* Formatters.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		EA000000000000000000011E /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				EA000000000000000000011F /* CameraPicker.swift */,
+				EA0000000000000000000120 /* Components.swift */,
+				EA0000000000000000000121 /* Editors.swift */,
+				EA0000000000000000000122 /* FilePreviewView.swift */,
+				EA0000000000000000000123 /* ImportReviewView.swift */,
+				EA0000000000000000000124 /* LibraryView.swift */,
+				EA0000000000000000000125 /* ReportDetailView.swift */,
+				EA0000000000000000000126 /* RootView.swift */,
+				EA0000000000000000000127 /* SettingsView.swift */,
+				EA0000000000000000000128 /* TrendsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		EA0000000000000000000101 /* ExamArchive */ = {
+			isa = PBXGroup;
+			children = (
+				EA0000000000000000000107 /* App */,
+				EA000000000000000000010B /* Assets.xcassets */,
+				EA0000000000000000000102 /* ExamArchive-iOS.entitlements */,
+				EA0000000000000000000103 /* ExamArchive-macOS.entitlements */,
+				EA0000000000000000000104 /* Info-iOS.plist */,
+				EA0000000000000000000105 /* Info-macOS.plist */,
+				EA000000000000000000010C /* Models */,
+				EA0000000000000000000110 /* Parsing */,
+				EA0000000000000000000106 /* PrivacyInfo.xcprivacy */,
+				EA0000000000000000000114 /* Services */,
+				EA000000000000000000011C /* Support */,
+				EA000000000000000000011E /* Views */,
 			);
 			path = ExamArchive;
 			sourceTree = "<group>";
 		};
-		EA0000000000000000000007 /* ShareExtension */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				EA000000000000000000000B,
+		EA0000000000000000000129 /* ShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				EA000000000000000000012A /* Info.plist */,
+				EA000000000000000000012B /* PrivacyInfo.xcprivacy */,
+				EA000000000000000000012C /* ShareExtension.entitlements */,
+				EA000000000000000000012D /* ShareViewController.swift */,
 			);
 			path = ShareExtension;
 			sourceTree = "<group>";
 		};
-		EA0000000000000000000008 /* ExamArchiveTests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = ExamArchiveTests;
-			sourceTree = "<group>";
-		};
-/* End PBXFileSystemSynchronizedRootGroup section */
-
-/* Begin PBXGroup section */
-		EA000000000000000000000C = {
+		EA000000000000000000012E /* ExamArchiveTests */ = {
 			isa = PBXGroup;
 			children = (
-				EA0000000000000000000006,
-				EA0000000000000000000007,
-				EA0000000000000000000008,
-				EA000000000000000000000D,
+				EA000000000000000000012F /* ParserTests.swift */,
 			);
+			path = ExamArchiveTests;
 			sourceTree = "<group>";
 		};
 		EA000000000000000000000D /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				EA000000000000000000000E,
-				EA000000000000000000000F,
-				EA0000000000000000000010,
-				EA0000000000000000000011,
+				EA000000000000000000000E /* ExamArchive.app */,
+				EA000000000000000000000F /* ExamArchive.app */,
+				EA0000000000000000000010 /* ShareExtension.appex */,
+				EA0000000000000000000011 /* ExamArchiveTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		EA000000000000000000000C = {
+			isa = PBXGroup;
+			children = (
+				EA0000000000000000000101 /* ExamArchive */,
+				EA0000000000000000000129 /* ShareExtension */,
+				EA000000000000000000012E /* ExamArchiveTests */,
+				EA000000000000000000000D /* Products */,
+			);
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -119,7 +269,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -127,7 +276,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -135,7 +283,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -143,7 +290,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -154,7 +300,33 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-
+				EA0000000000000000000130,
+				EA0000000000000000000131,
+				EA0000000000000000000132,
+				EA0000000000000000000133,
+				EA0000000000000000000134,
+				EA0000000000000000000135,
+				EA0000000000000000000136,
+				EA0000000000000000000137,
+				EA0000000000000000000138,
+				EA0000000000000000000139,
+				EA000000000000000000013A,
+				EA000000000000000000013B,
+				EA000000000000000000013C,
+				EA000000000000000000013D,
+				EA000000000000000000013E,
+				EA000000000000000000013F,
+				EA0000000000000000000140,
+				EA0000000000000000000141,
+				EA0000000000000000000142,
+				EA0000000000000000000143,
+				EA0000000000000000000144,
+				EA0000000000000000000145,
+				EA0000000000000000000146,
+				EA0000000000000000000147,
+				EA0000000000000000000148,
+				EA0000000000000000000149,
+				EA000000000000000000014A,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -162,7 +334,33 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-
+				EA000000000000000000014B,
+				EA000000000000000000014C,
+				EA000000000000000000014D,
+				EA000000000000000000014E,
+				EA000000000000000000014F,
+				EA0000000000000000000150,
+				EA0000000000000000000151,
+				EA0000000000000000000152,
+				EA0000000000000000000153,
+				EA0000000000000000000154,
+				EA0000000000000000000155,
+				EA0000000000000000000156,
+				EA0000000000000000000157,
+				EA0000000000000000000158,
+				EA0000000000000000000159,
+				EA000000000000000000015A,
+				EA000000000000000000015B,
+				EA000000000000000000015C,
+				EA000000000000000000015D,
+				EA000000000000000000015E,
+				EA000000000000000000015F,
+				EA0000000000000000000160,
+				EA0000000000000000000161,
+				EA0000000000000000000162,
+				EA0000000000000000000163,
+				EA0000000000000000000164,
+				EA0000000000000000000165,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -170,7 +368,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-
+				EA000000000000000000016A,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -178,7 +376,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-
+				EA000000000000000000016C,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -189,7 +387,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-
+				EA0000000000000000000166,
+				EA0000000000000000000167,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -197,7 +396,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-
+				EA0000000000000000000168,
+				EA0000000000000000000169,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -205,7 +405,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-
+				EA000000000000000000016B,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -213,7 +413,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -225,10 +424,10 @@
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
-			name = "Embed Foundation Extensions";
 			files = (
 				EA0000000000000000000012,
 			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -236,7 +435,7 @@
 /* Begin PBXNativeTarget section */
 		EA0000000000000000000002 /* ExamArchive */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = EA0000000000000000000027;
+			buildConfigurationList = EA0000000000000000000027 /* Build configuration list */;
 			buildPhases = (
 				EA0000000000000000000017,
 				EA0000000000000000000018,
@@ -246,10 +445,7 @@
 			buildRules = (
 			);
 			dependencies = (
-				EA0000000000000000000013,
-			);
-			fileSystemSynchronizedGroups = (
-				EA0000000000000000000006,
+				EA0000000000000000000013 /* PBXTargetDependency */,
 			);
 			name = ExamArchive;
 			productName = ExamArchive;
@@ -258,7 +454,7 @@
 		};
 		EA0000000000000000000003 /* ExamArchiveMac */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = EA000000000000000000002A;
+			buildConfigurationList = EA000000000000000000002A /* Build configuration list */;
 			buildPhases = (
 				EA000000000000000000001B,
 				EA000000000000000000001C,
@@ -267,10 +463,6 @@
 			buildRules = (
 			);
 			dependencies = (
-
-			);
-			fileSystemSynchronizedGroups = (
-				EA0000000000000000000006,
 			);
 			name = ExamArchiveMac;
 			productName = ExamArchive;
@@ -279,7 +471,7 @@
 		};
 		EA0000000000000000000004 /* ShareExtension */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = EA000000000000000000002D;
+			buildConfigurationList = EA000000000000000000002D /* Build configuration list */;
 			buildPhases = (
 				EA000000000000000000001E,
 				EA000000000000000000001F,
@@ -288,10 +480,6 @@
 			buildRules = (
 			);
 			dependencies = (
-
-			);
-			fileSystemSynchronizedGroups = (
-				EA0000000000000000000007,
 			);
 			name = ShareExtension;
 			productName = ShareExtension;
@@ -300,7 +488,7 @@
 		};
 		EA0000000000000000000005 /* ExamArchiveTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = EA0000000000000000000030;
+			buildConfigurationList = EA0000000000000000000030 /* Build configuration list */;
 			buildPhases = (
 				EA0000000000000000000021,
 				EA0000000000000000000022,
@@ -309,10 +497,7 @@
 			buildRules = (
 			);
 			dependencies = (
-				EA0000000000000000000014,
-			);
-			fileSystemSynchronizedGroups = (
-				EA0000000000000000000008,
+				EA0000000000000000000014 /* PBXTargetDependency */,
 			);
 			name = ExamArchiveTests;
 			productName = ExamArchiveTests;
@@ -328,14 +513,22 @@
 				BuildIndependentTargetsInParallel = 1;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					EA0000000000000000000002 = { CreatedOnToolsVersion = 16.0; };
-					EA0000000000000000000003 = { CreatedOnToolsVersion = 16.0; };
-					EA0000000000000000000004 = { CreatedOnToolsVersion = 16.0; };
-					EA0000000000000000000005 = { CreatedOnToolsVersion = 16.0; };
+					EA0000000000000000000002 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					EA0000000000000000000003 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					EA0000000000000000000004 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					EA0000000000000000000005 = {
+						CreatedOnToolsVersion = 16.0;
+					};
 				};
 			};
-			buildConfigurationList = EA0000000000000000000024;
-			compatibilityVersion = "Xcode 15.0";
+			buildConfigurationList = EA0000000000000000000024 /* Build configuration list */;
+			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -344,15 +537,14 @@
 				"zh-Hans",
 			);
 			mainGroup = EA000000000000000000000C;
-			preferredProjectObjectVersion = 77;
-			productRefGroup = EA000000000000000000000D;
+			productRefGroup = EA000000000000000000000D /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				EA0000000000000000000002,
-				EA0000000000000000000003,
-				EA0000000000000000000004,
-				EA0000000000000000000005,
+				EA0000000000000000000002 /* ExamArchive */,
+				EA0000000000000000000003 /* ExamArchiveMac */,
+				EA0000000000000000000004 /* ShareExtension */,
+				EA0000000000000000000005 /* ExamArchiveTests */,
 			);
 		};
 /* End PBXProject section */
@@ -360,13 +552,13 @@
 /* Begin PBXTargetDependency section */
 		EA0000000000000000000013 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = EA0000000000000000000004;
-			targetProxy = EA0000000000000000000015;
+			target = EA0000000000000000000004 /* ShareExtension */;
+			targetProxy = EA0000000000000000000015 /* PBXContainerItemProxy */;
 		};
 		EA0000000000000000000014 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = EA0000000000000000000003;
-			targetProxy = EA0000000000000000000016;
+			target = EA0000000000000000000003 /* ExamArchiveMac */;
+			targetProxy = EA0000000000000000000016 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -484,7 +676,7 @@
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
-				TARGETED_DEVICE_FAMILY = 1,2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -512,7 +704,7 @@
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
-				TARGETED_DEVICE_FAMILY = 1,2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -593,7 +785,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1,2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -616,7 +808,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1,2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -710,5 +902,5 @@
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = EA0000000000000000000001;
+	rootObject = EA0000000000000000000001 /* Project object */;
 }
