@@ -8,6 +8,8 @@ struct FilePreview: View {
     var data: Data
     var contentType: String
     var filename: String
+    /// 嵌在外层滚动区域里时关掉 PDF 自己的滚轮，避免把周围内容压成一条。
+    var interactive: Bool = true
 
     private var showsPDF: Bool {
         data.starts(with: Data("%PDF".utf8))
@@ -20,14 +22,14 @@ struct FilePreview: View {
             if data.isEmpty {
                 missing
             } else if showsPDF {
-                PDFKitRepresentable(data: data)
+                PDFKitRepresentable(data: data, interactive: interactive)
             } else if PlatformImage.image(from: data) != nil {
                 ZoomableImage(data: data)
             } else {
                 missing
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: interactive ? .infinity : nil)
         .background(Theme.paper)
     }
 
@@ -80,6 +82,7 @@ private struct ZoomableImage: View {
 #if os(iOS)
 private struct PDFKitRepresentable: UIViewRepresentable {
     var data: Data
+    var interactive: Bool = true
 
     func makeUIView(context: Context) -> PDFView {
         let view = PDFView()
@@ -100,19 +103,55 @@ private struct PDFKitRepresentable: UIViewRepresentable {
 #else
 private struct PDFKitRepresentable: NSViewRepresentable {
     var data: Data
+    var interactive: Bool
 
-    func makeNSView(context: Context) -> PDFView {
-        let view = PDFView()
-        view.autoScales = true
-        view.displayMode = .singlePageContinuous
-        view.displayDirection = .vertical
-        view.document = PDFDocument(data: data)
-        return view
+    func makeNSView(context: Context) -> PDFHostView {
+        PDFHostView(data: data, interactive: interactive)
     }
 
-    func updateNSView(_ nsView: PDFView, context: Context) {
-        if nsView.document == nil {
-            nsView.document = PDFDocument(data: data)
+    func updateNSView(_ nsView: PDFHostView, context: Context) {
+        nsView.update(data: data)
+    }
+}
+
+/// PDFView 的固有高度是整份文档，放进 SwiftUI 会把外层滚动挤没。宿主视图不报告这个高度。
+private final class PDFHostView: NSView {
+    let pdf = PDFView()
+    private let interactive: Bool
+
+    init(data: Data, interactive: Bool) {
+        self.interactive = interactive
+        super.init(frame: .zero)
+        pdf.translatesAutoresizingMaskIntoConstraints = false
+        pdf.autoScales = true
+        pdf.displayMode = interactive ? .singlePageContinuous : .singlePage
+        pdf.displayDirection = .vertical
+        pdf.document = PDFDocument(data: data)
+        addSubview(pdf)
+        NSLayoutConstraint.activate([
+            pdf.leadingAnchor.constraint(equalTo: leadingAnchor),
+            pdf.trailingAnchor.constraint(equalTo: trailingAnchor),
+            pdf.topAnchor.constraint(equalTo: topAnchor),
+            pdf.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        nil
+    }
+
+    override var intrinsicContentSize: NSSize {
+        NSSize(width: NSView.noIntrinsicMetric, height: NSView.noIntrinsicMetric)
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        interactive ? super.hitTest(point) : nil
+    }
+
+    func update(data: Data) {
+        if pdf.document == nil {
+            pdf.document = PDFDocument(data: data)
         }
     }
 }

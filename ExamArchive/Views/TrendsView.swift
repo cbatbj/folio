@@ -26,6 +26,27 @@ struct TrendsTab: View {
     }
 }
 
+struct MacTrendsPane: View {
+    @State private var selection: String?
+
+    var body: some View {
+        HStack(spacing: 0) {
+            TrendMetricList(selection: $selection)
+                .frame(width: 300)
+            Divider()
+            Group {
+                if let selection {
+                    MetricTrendView(canonicalName: selection)
+                } else {
+                    TrendsPlaceholder()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .background(Theme.paper)
+    }
+}
+
 struct TrendsPlaceholder: View {
     var body: some View {
         VStack(spacing: 10) {
@@ -64,6 +85,60 @@ struct TrendMetricList: View {
     }
 
     var body: some View {
+        #if os(macOS)
+        macBody
+        #else
+        phoneBody
+        #endif
+    }
+
+    private var macBody: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(Theme.muted)
+                TextField("搜索指标", text: $query)
+                    .textFieldStyle(.plain)
+            }
+            .padding(8)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .padding(12)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 8) {
+                    if series.isEmpty {
+                        Text(reports.isEmpty ? "还没有可比较的数值" : "没有符合的指标")
+                            .font(.headline)
+                            .foregroundStyle(Theme.ink)
+                        Text("在档案里为同名指标填上结果后，这里会列出每次检查的变化。")
+                            .font(.callout)
+                            .foregroundStyle(Theme.muted)
+                    } else {
+                        ForEach(series) { item in
+                            Button {
+                                selection = item.canonicalName
+                            } label: {
+                                TrendMetricRow(series: item)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(
+                                        selection == item.canonicalName ? Theme.accent.opacity(0.14) : Theme.card,
+                                        in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 16)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.paper)
+    }
+
+    private var phoneBody: some View {
         List(selection: $selection) {
             if series.isEmpty {
                 ContentUnavailableView {

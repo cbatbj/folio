@@ -105,6 +105,22 @@ enum ShellSection: String, CaseIterable, Identifiable {
     case settings
 
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .library: "档案"
+        case .trends: "趋势"
+        case .settings: "设置"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .library: "folder"
+        case .trends: "chart.xyaxis.line"
+        case .settings: "gearshape"
+        }
+    }
 }
 
 struct PhoneShell: View {
@@ -123,49 +139,79 @@ struct PhoneShell: View {
 }
 
 struct MacShell: View {
-    @State private var section: ShellSection? = .library
+    @State private var section: ShellSection = .library
     @State private var reportID: UUID?
-    @State private var columns: NavigationSplitViewVisibility = .all
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $columns) {
-            List(selection: $section) {
-                Label("档案", systemImage: "folder").tag(ShellSection.library)
-                Label("趋势", systemImage: "chart.xyaxis.line").tag(ShellSection.trends)
-                Label("设置", systemImage: "gearshape").tag(ShellSection.settings)
-            }
-            .navigationTitle("体检档案")
-            .listStyle(.sidebar)
-            .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 260)
-        } content: {
-            LibraryList(selection: $reportID)
-                .navigationSplitViewColumnWidth(min: 320, ideal: 400, max: 520)
-        } detail: {
-            switch section ?? .library {
+        HStack(spacing: 0) {
+            MacSidebar(section: $section)
+                .frame(width: 188)
+            Divider()
+            switch section {
             case .library:
-                NavigationStack {
-                    Group {
-                        if let reportID {
-                            ReportDetailView(reportID: reportID, selection: $reportID)
-                        } else {
-                            LibraryPlaceholder()
-                        }
+                LibraryList(selection: $reportID)
+                    .frame(minWidth: 280, idealWidth: 360, maxWidth: 440)
+                    .layoutPriority(0)
+                Divider()
+                Group {
+                    if let reportID {
+                        ReportDetailView(reportID: reportID, selection: $reportID)
+                    } else {
+                        LibraryPlaceholder()
                     }
-                    .archiveDestinations()
                 }
+                .frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
+                .layoutPriority(1)
             case .trends:
-                TrendsTab()
+                MacTrendsPane()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .settings:
-                NavigationStack {
-                    SettingsView()
-                }
+                SettingsView()
+                    .formStyle(.grouped)
+                    .frame(maxWidth: 760, maxHeight: .infinity, alignment: .top)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Theme.paper)
             }
         }
-        .navigationSplitViewStyle(.balanced)
-        .onChange(of: section) { _, new in
-            columns = (new ?? .library) == .library ? .all : .doubleColumn
+        .frame(minWidth: 960, minHeight: 620)
+        .background(Theme.paper)
+    }
+}
+
+private struct MacSidebar: View {
+    @Binding var section: ShellSection
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("体检档案")
+                .font(.headline)
+                .foregroundStyle(Theme.ink)
+                .padding(.horizontal, 16)
+                .padding(.top, 16)
+                .padding(.bottom, 10)
+            ForEach(ShellSection.allCases) { item in
+                Button {
+                    section = item
+                } label: {
+                    Label(item.title, systemImage: item.symbol)
+                        .font(.body.weight(section == item ? .semibold : .regular))
+                        .foregroundStyle(Theme.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .background(
+                            section == item ? Theme.accent.opacity(0.16) : Color.clear,
+                            in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        )
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 8)
+            }
+            Spacer(minLength: 0)
         }
-        .frame(minWidth: 960, minHeight: 640)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(Theme.card)
+        .accessibilityElement(children: .contain)
     }
 }
 

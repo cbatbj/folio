@@ -71,21 +71,7 @@ struct LibraryList: View {
     @State private var pendingDelete: UUID?
 
     var body: some View {
-        list
-            .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 0) {
-                    if showsCloudBanner {
-                        cloudBanner
-                    }
-                    if importer.waitingCount > 0 {
-                        holdingBanner
-                    }
-                    filterBar
-                }
-                .background(Theme.paper)
-            }
-            .background(Theme.paper)
-            .searchable(text: $query, prompt: "搜索名称、医院或指标")
+        column
         .toolbar { toolbar }
         .confirmationDialog(
             "删除这份档案？",
@@ -151,22 +137,126 @@ struct LibraryList: View {
         }
     }
 
+    private var addMenu: some View {
+        Menu {
+            Button("从文件导入", systemImage: "folder") { importer.showFiles = true }
+            Button("从相册选择", systemImage: "photo") { importer.showPhotos = true }
+            #if os(iOS)
+            Button("拍摄报告", systemImage: "camera") { openCamera() }
+            #endif
+            Divider()
+            Button("手动建档", systemImage: "square.and.pencil") { importer.beginManual() }
+        } label: {
+            Image(systemName: "plus")
+        }
+        .accessibilityLabel("添加报告")
+    }
+
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
-            Menu {
-                Button("从文件导入", systemImage: "folder") { importer.showFiles = true }
-                Button("从相册选择", systemImage: "photo") { importer.showPhotos = true }
-                #if os(iOS)
-                Button("拍摄报告", systemImage: "camera") { openCamera() }
-                #endif
-                Divider()
-                Button("手动建档", systemImage: "square.and.pencil") { importer.beginManual() }
-            } label: {
-                Image(systemName: "plus")
-            }
-            .accessibilityLabel("添加报告")
+            addMenu
         }
+    }
+
+    @ViewBuilder
+    private var column: some View {
+        #if os(macOS)
+        macColumn
+        #else
+        phoneColumn
+        #endif
+    }
+
+    #if os(macOS)
+    private var macColumn: some View {
+        VStack(spacing: 0) {
+            if showsCloudBanner {
+                cloudBanner
+            }
+            if importer.waitingCount > 0 {
+                holdingBanner
+            }
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(Theme.muted)
+                TextField("搜索名称、医院或指标", text: $query)
+                    .textFieldStyle(.plain)
+                addMenu
+                    .menuStyle(.borderlessButton)
+                    .frame(width: 28)
+            }
+            .padding(8)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Theme.line)
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 12)
+            filterBar
+            Divider()
+            ZStack {
+                ScrollView {
+                    LazyVStack(spacing: 8) {
+                        ForEach(visibleReports, id: \.recordID) { report in
+                            Button {
+                                selection = report.recordID
+                            } label: {
+                                ReportCard(report: report)
+                                    .overlay {
+                                        if selection == report.recordID {
+                                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                                .stroke(Theme.accent, lineWidth: 2)
+                                        }
+                                    }
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu {
+                                Button("删除", role: .destructive) { pendingDelete = report.recordID }
+                            }
+                        }
+                    }
+                    .padding(12)
+                }
+                if reports.isEmpty {
+                    emptyLibrary
+                        .padding(12)
+                } else if visibleReports.isEmpty {
+                    VStack(spacing: 8) {
+                        Text("没有符合的档案")
+                            .font(.headline)
+                            .foregroundStyle(Theme.ink)
+                        Text(query.isEmpty ? "这个分类下还没有档案。" : "没有和「\(query)」有关的档案。")
+                            .font(.callout)
+                            .foregroundStyle(Theme.muted)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Theme.paper)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Theme.paper)
+    }
+    #endif
+
+    private var phoneColumn: some View {
+        list
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    if showsCloudBanner {
+                        cloudBanner
+                    }
+                    if importer.waitingCount > 0 {
+                        holdingBanner
+                    }
+                    filterBar
+                }
+                .background(Theme.paper)
+            }
+            .background(Theme.paper)
+            .searchable(text: $query, prompt: "搜索名称、医院或指标")
     }
 
     private var filterBar: some View {

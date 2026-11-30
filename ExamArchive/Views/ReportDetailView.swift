@@ -18,6 +18,7 @@ struct ReportDetailView: View {
     @State private var attachPhotos = false
     @State private var attachCamera = false
     @State private var attachPhoto: PhotosPickerItem?
+    @State private var trendName: String?
 
     private var report: ExamReport? {
         reports.first { $0.recordID == reportID }
@@ -84,6 +85,24 @@ struct ReportDetailView: View {
                 onFailure: { importer.errorMessage = $0 }
             )
         )
+        .sheet(isPresented: Binding(
+            get: { trendName != nil },
+            set: { if !$0 { trendName = nil } }
+        )) {
+            NavigationStack {
+                if let trendName {
+                    MetricTrendView(canonicalName: trendName)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("完成") { self.trendName = nil }
+                            }
+                        }
+                }
+            }
+            #if os(macOS)
+            .frame(minWidth: 640, minHeight: 520)
+            #endif
+        }
         .confirmationDialog("删除这份档案？", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("删除档案", role: .destructive, action: deleteReport)
             Button("取消", role: .cancel) {}
@@ -94,6 +113,103 @@ struct ReportDetailView: View {
 
     @ViewBuilder
     private func detail(_ report: ExamReport) -> some View {
+        #if os(macOS)
+        macDetail(report)
+        #else
+        listDetail(report)
+        #endif
+    }
+
+    private func macDetail(_ report: ExamReport) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if report.isSample {
+                    Text("这是虚构的演示档案，数值不是任何人的检查结果。")
+                        .font(.callout)
+                        .foregroundStyle(Theme.muted)
+                }
+                sectionLabel("原件")
+                originalSection(report)
+                sectionLabel("资料")
+                VStack(alignment: .leading, spacing: 8) {
+                    LabeledContent("检查日期", value: Formatters.day(report.examDate))
+                    LabeledContent("类型", value: report.examType.title)
+                    if !report.facilityName.isEmpty {
+                        LabeledContent("机构", value: report.facilityName)
+                    }
+                    if !report.notes.isEmpty {
+                        Text(report.notes)
+                            .foregroundStyle(Theme.ink)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    Button("编辑资料") { editor = .info }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if report.outOfRangeCount > 0 {
+                    Text("\(report.outOfRangeCount) 项超出这份报告里填写的参考区间。")
+                        .foregroundStyle(Theme.danger)
+                }
+                sectionLabel("指标")
+                if report.sortedMetrics.isEmpty {
+                    Text("还没有指标。对照原件写下名称、结果、单位和参考区间。")
+                        .foregroundStyle(Theme.muted)
+                }
+                ForEach(report.sortedMetrics, id: \.recordID) { metric in
+                    metricRow(metric)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .contextMenu {
+                            Button("编辑") { editor = .metric(metric.recordID) }
+                            Button("删除", role: .destructive) { delete(metric) }
+                        }
+                }
+                Button("添加指标") { editor = .metric(nil) }
+                Text("指标日期默认同检查日期，可以在编辑里单独改。趋势按名称归并，例如 WBC 和白细胞计数会画在一起。")
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
+                if !report.ocrText.isEmpty {
+                    sectionLabel("识别文本")
+                    Text(report.ocrText)
+                        .font(.callout)
+                        .foregroundStyle(Theme.muted)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.paper)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                moreMenu(report)
+            }
+        }
+    }
+
+    private func sectionLabel(_ title: String) -> some View {
+        Text(title)
+            .font(.headline)
+            .foregroundStyle(Theme.ink)
+    }
+
+    private func moreMenu(_ report: ExamReport) -> some View {
+        Menu("更多", systemImage: "ellipsis.circle") {
+            Button("编辑资料", systemImage: "pencil") { editor = .info }
+            Button("添加指标", systemImage: "plus") { editor = .metric(nil) }
+            if report.hasOriginal {
+                Button("重新识别并追加", systemImage: "text.viewfinder") { rerecognize(report) }
+            }
+            Divider()
+            Button("删除档案", systemImage: "trash", role: .destructive) { confirmDelete = true }
+        }
+        .accessibilityLabel("更多操作")
+    }
+
+    @ViewBuilder
+    private func listDetail(_ report: ExamReport) -> some View {
         List {
             if report.isSample {
                 Section {
@@ -163,16 +279,7 @@ struct ReportDetailView: View {
         .scrollContentBackground(.hidden)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Menu("更多", systemImage: "ellipsis.circle") {
-                    Button("编辑资料", systemImage: "pencil") { editor = .info }
-                    Button("添加指标", systemImage: "plus") { editor = .metric(nil) }
-                    if report.hasOriginal {
-                        Button("重新识别并追加", systemImage: "text.viewfinder") { rerecognize(report) }
-                    }
-                    Divider()
-                    Button("删除档案", systemImage: "trash", role: .destructive) { confirmDelete = true }
-                }
-                .accessibilityLabel("更多操作")
+                moreMenu(report)
             }
         }
     }
@@ -181,8 +288,14 @@ struct ReportDetailView: View {
     private func originalSection(_ report: ExamReport) -> some View {
         if report.hasOriginal, let data = report.fileData {
             VStack(alignment: .leading, spacing: 8) {
-                FilePreview(data: data, contentType: report.contentType, filename: report.sourceFileName)
-                    .frame(height: 220)
+                FilePreview(
+                    data: data,
+                    contentType: report.contentType,
+                    filename: report.sourceFileName,
+                    interactive: false
+                )
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 240)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 HStack {
                     Text(report.sourceFileName.isEmpty ? "原始文件" : report.sourceFileName)
@@ -249,11 +362,19 @@ struct ReportDetailView: View {
                         .foregroundStyle(Theme.muted)
                 }
                 Spacer()
+                #if os(macOS)
+                Button("历次结果") {
+                    trendName = AnalyteCatalog.canonical(metric.name)
+                }
+                .font(.caption.weight(.medium))
+                .buttonStyle(.borderless)
+                #else
                 NavigationLink(value: LibraryRoute.trend(AnalyteCatalog.canonical(metric.name))) {
                     Text("历次结果")
                         .font(.caption.weight(.medium))
                 }
                 .buttonStyle(.borderless)
+                #endif
                 Button("编辑") { editor = .metric(metric.recordID) }
                     .font(.caption.weight(.medium))
                     .buttonStyle(.borderless)
