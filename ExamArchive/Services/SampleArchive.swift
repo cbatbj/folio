@@ -94,7 +94,7 @@ enum SampleArchive {
         var media = CGRect(x: 0, y: 0, width: 595, height: 842)
         let data = NSMutableData()
         guard let consumer = CGDataConsumer(data: data as CFMutableData),
-              let ctx = CGContext(consumer, mediaBox: &media, nil) else { return Data() }
+              let ctx = CGContext(consumer: consumer, mediaBox: &media, nil) else { return Data() }
         ctx.beginPDFPage(nil)
         ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
         ctx.fill(media)
