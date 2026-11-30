@@ -33,12 +33,9 @@ jobs:
             -destination "generic/platform=macOS" \
             -derivedDataPath "${RUNNER_TEMP}/dd" \
             CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_ENTITLEMENTS="" \
             ENABLE_HARDENED_RUNTIME=NO \
             ENABLE_APP_SANDBOX=NO \
-            DEVELOPMENT_TEAM="" \
             build
 
       - name: Zip the app
