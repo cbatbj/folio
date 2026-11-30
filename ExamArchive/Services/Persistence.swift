@@ -173,15 +173,19 @@ enum ArchiveActions {
         return reports.first { $0.fileChecksum == checksum }?.title
     }
 
-    static func save(draft: ReportDraft, in context: ModelContext) throws {
+    @discardableResult
+    static func save(draft: ReportDraft, in context: ModelContext) throws -> UUID {
         try validate(draft)
+        let id: UUID
         switch draft.intent {
         case .create:
-            try create(draft, in: context)
-        case .update(let id):
-            try update(id, draft: draft, in: context)
+            id = try create(draft, in: context)
+        case .update(let existing):
+            try update(existing, draft: draft, in: context)
+            id = existing
         }
-        try persist(context)
+        try persist(context, droppingFileFor: id)
+        return id
     }
 
     static func deleteReport(_ report: ExamReport, in context: ModelContext) throws {
@@ -263,10 +267,23 @@ enum ArchiveActions {
         HoldingInbox.removeAll()
     }
 
-    private static func persist(_ context: ModelContext) throws {
+    private static func persist(_ context: ModelContext, droppingFileFor reportID: UUID? = nil) throws {
         do {
             try context.save()
         } catch {
+            if let reportID,
+               let report = report(id: reportID, in: context),
+               report.fileData != nil || report.thumbnailData != nil {
+                report.fileData = nil
+                report.thumbnailData = nil
+                do {
+                    try context.save()
+                    return
+                } catch {
+                    context.rollback()
+                    throw ArchiveError.save(error.localizedDescription)
+                }
+            }
             context.rollback()
             throw ArchiveError.save(error.localizedDescription)
         }
@@ -282,10 +299,12 @@ enum ArchiveActions {
         }
     }
 
-    private static func create(_ draft: ReportDraft, in context: ModelContext) throws {
-        let report = baseReport(from: draft, recordID: UUID(), createdAt: Date())
+    private static func create(_ draft: ReportDraft, in context: ModelContext) throws -> UUID {
+        let id = UUID()
+        let report = baseReport(from: draft, recordID: id, createdAt: Date())
         context.insert(report)
         try appendMetrics(from: draft, to: report, in: context)
+        return id
     }
 
     private static func update(_ id: UUID, draft: ReportDraft, in context: ModelContext) throws {

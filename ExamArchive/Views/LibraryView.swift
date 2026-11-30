@@ -71,18 +71,21 @@ struct LibraryList: View {
     @State private var pendingDelete: UUID?
 
     var body: some View {
-        VStack(spacing: 0) {
-            if showsCloudBanner {
-                cloudBanner
+        list
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    if showsCloudBanner {
+                        cloudBanner
+                    }
+                    if importer.waitingCount > 0 {
+                        holdingBanner
+                    }
+                    filterBar
+                }
+                .background(Theme.paper)
             }
-            if importer.waitingCount > 0 {
-                holdingBanner
-            }
-            filterBar
-            list
-        }
-        .background(Theme.paper)
-        .searchable(text: $query, prompt: "搜索名称、医院或指标")
+            .background(Theme.paper)
+            .searchable(text: $query, prompt: "搜索名称、医院或指标")
         .toolbar { toolbar }
         .confirmationDialog(
             "删除这份档案？",
@@ -119,9 +122,12 @@ struct LibraryList: View {
             }
         }
         .onChange(of: reports.map(\.recordID)) { _, ids in
-            if let current = selection, !ids.contains(current) {
-                selection = nil
-            }
+            guard let current = selection, !ids.contains(current) else { return }
+            if current == importer.savedRecordID { return }
+            selection = nil
+        }
+        .onChange(of: importer.savedRecordID) { _, id in
+            if let id { selection = id }
         }
     }
 
@@ -194,36 +200,38 @@ struct LibraryList: View {
 
     private var list: some View {
         List(selection: $selection) {
+            ForEach(visibleReports, id: \.recordID) { report in
+                ReportCard(report: report)
+                    .tag(report.recordID as UUID?)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .contextMenu {
+                        Button("删除", role: .destructive) { pendingDelete = report.recordID }
+                    }
+                    .swipeActions {
+                        Button("删除", role: .destructive) { pendingDelete = report.recordID }
+                    }
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay {
             if reports.isEmpty {
                 emptyLibrary
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Theme.paper)
             } else if visibleReports.isEmpty {
                 ContentUnavailableView {
                     Label("没有符合的档案", systemImage: "doc.text.magnifyingglass")
                 } description: {
                     Text(query.isEmpty ? "这个分类下还没有档案。" : "没有和「\(query)」有关的档案。")
                 }
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-            } else {
-                ForEach(visibleReports, id: \.recordID) { report in
-                    ReportCard(report: report)
-                        .tag(report.recordID as UUID?)
-                        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                        .contextMenu {
-                            Button("删除", role: .destructive) { pendingDelete = report.recordID }
-                        }
-                        .swipeActions {
-                            Button("删除", role: .destructive) { pendingDelete = report.recordID }
-                        }
-                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Theme.paper)
             }
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
         .refreshable {
             await cloud.refresh()
             importer.pullInbox()

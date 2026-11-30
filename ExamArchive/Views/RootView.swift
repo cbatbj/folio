@@ -28,6 +28,7 @@ struct RootView: View {
             )
             .sheet(item: $importer.draft) { draft in
                 ImportReviewView(draft: draft)
+                    .environment(\.modelContext, modelContext)
                     #if os(macOS)
                     .frame(minWidth: 640, minHeight: 720)
                     #endif
@@ -123,9 +124,11 @@ struct PhoneShell: View {
 
 struct MacShell: View {
     @State private var section: ShellSection? = .library
+    @State private var reportID: UUID?
+    @State private var columns: NavigationSplitViewVisibility = .all
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columns) {
             List(selection: $section) {
                 Label("档案", systemImage: "folder").tag(ShellSection.library)
                 Label("趋势", systemImage: "chart.xyaxis.line").tag(ShellSection.trends)
@@ -134,10 +137,22 @@ struct MacShell: View {
             .navigationTitle("体检档案")
             .listStyle(.sidebar)
             .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 260)
+        } content: {
+            LibraryList(selection: $reportID)
+                .navigationSplitViewColumnWidth(min: 320, ideal: 400, max: 520)
         } detail: {
             switch section ?? .library {
             case .library:
-                LibraryTab()
+                NavigationStack {
+                    Group {
+                        if let reportID {
+                            ReportDetailView(reportID: reportID, selection: $reportID)
+                        } else {
+                            LibraryPlaceholder()
+                        }
+                    }
+                    .archiveDestinations()
+                }
             case .trends:
                 TrendsTab()
             case .settings:
@@ -145,6 +160,10 @@ struct MacShell: View {
                     SettingsView()
                 }
             }
+        }
+        .navigationSplitViewStyle(.balanced)
+        .onChange(of: section) { _, new in
+            columns = (new ?? .library) == .library ? .all : .doubleColumn
         }
         .frame(minWidth: 960, minHeight: 640)
     }

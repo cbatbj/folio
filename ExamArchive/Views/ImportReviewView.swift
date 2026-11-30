@@ -270,9 +270,9 @@ struct ImportReviewView: View {
 
     private func save() {
         do {
-            try ArchiveActions.save(draft: draft, in: modelContext)
+            let recordID = try ArchiveActions.save(draft: draft, in: modelContext)
             PlatformImage.successHaptic()
-            importer.noteSaved()
+            importer.noteSaved(recordID: recordID)
         } catch {
             errorText = error.localizedDescription
         }

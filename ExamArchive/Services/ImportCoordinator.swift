@@ -78,6 +78,7 @@ final class ImportCoordinator {
     var errorMessage: String?
     var toast: String?
     var waitingCount = 0
+    var savedRecordID: UUID?
 
     private var ocrTask: Task<Void, Never>?
 
@@ -149,13 +150,14 @@ final class ImportCoordinator {
         waitingCount = HoldingInbox.count()
     }
 
-    func noteSaved() {
+    func noteSaved(recordID: UUID) {
         if let holdingID = draft?.holdingID {
             HoldingInbox.remove(holdingID)
         }
         ocrTask?.cancel()
         draft = nil
         waitingCount = HoldingInbox.count()
+        savedRecordID = recordID
         toast = "已保存到档案"
     }
 
