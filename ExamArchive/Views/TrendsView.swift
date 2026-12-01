@@ -94,6 +94,12 @@ struct TrendMetricList: View {
 
     private var macBody: some View {
         VStack(spacing: 0) {
+            Text("趋势")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(Theme.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.top, 16)
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(Theme.muted)
@@ -220,14 +226,17 @@ struct MetricTrendView: View {
             }
         }
         .background(Theme.paper)
-        .navigationTitle(series?.displayName ?? canonicalName)
         #if os(iOS)
+        .navigationTitle(series?.displayName ?? canonicalName)
         .navigationBarTitleDisplayMode(.inline)
         #endif
     }
 
     private func content(_ series: TrendSeries) -> some View {
         VStack(alignment: .leading, spacing: 16) {
+            Text(series.displayName)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(Theme.ink)
             chartCard(series)
             if series.mixedUnits {
                 Text("这些记录的单位不完全相同（\(series.units.joined(separator: "、"))）。图上直接使用原始数值，没有做单位换算。")

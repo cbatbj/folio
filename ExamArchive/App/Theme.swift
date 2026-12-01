@@ -68,6 +68,8 @@ extension RGBA {
 #endif
 
 struct ArchiveCardModifier: ViewModifier {
+    var elevated = false
+
     func body(content: Content) -> some View {
         content
             .padding(14)
@@ -76,11 +78,23 @@ struct ArchiveCardModifier: ViewModifier {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .stroke(Theme.line, lineWidth: 1)
             }
+            .shadow(color: elevated ? Theme.ink.opacity(0.06) : .clear, radius: elevated ? 10 : 0, y: elevated ? 4 : 0)
     }
 }
 
 extension View {
-    func archiveCard() -> some View {
-        modifier(ArchiveCardModifier())
+    func archiveCard(elevated: Bool = false) -> some View {
+        modifier(ArchiveCardModifier(elevated: elevated))
+    }
+}
+
+private struct MacPaneActiveKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    var macPaneActive: Bool {
+        get { self[MacPaneActiveKey.self] }
+        set { self[MacPaneActiveKey.self] = newValue }
     }
 }

@@ -9,6 +9,7 @@ struct ReportDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(ImportCoordinator.self) private var importer
+    @Environment(\.macPaneActive) private var macPaneActive
     @Query(sort: \ExamReport.examDate, order: .reverse) private var reports: [ExamReport]
 
     @State private var editor: DetailEditor?
@@ -37,8 +38,8 @@ struct ReportDetailView: View {
             }
         }
         .background(Theme.paper)
-        .navigationTitle(report?.title ?? "档案")
         #if os(iOS)
+        .navigationTitle(report?.title ?? "档案")
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .sheet(item: $editor) { item in
@@ -125,11 +126,23 @@ struct ReportDetailView: View {
     private func macDetail(_ report: ExamReport) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                if report.isSample {
-                    Text("这是虚构的演示档案，数值不是任何人的检查结果。")
-                        .font(.callout)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(report.title.isEmpty ? "未命名报告" : report.title)
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(Formatters.day(report.examDate))
+                        .font(.subheadline)
                         .foregroundStyle(Theme.muted)
+                    if report.isSample {
+                        Text("这是虚构的演示档案，数值不是任何人的检查结果。")
+                            .font(.callout)
+                            .foregroundStyle(Theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
+                .padding(.bottom, 4)
                 sectionLabel("原件")
                 originalSection(report)
                 sectionLabel("资料")
@@ -147,6 +160,7 @@ struct ReportDetailView: View {
                     Button("编辑资料") { editor = .info }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .archiveCard(elevated: true)
                 if report.outOfRangeCount > 0 {
                     Text("\(report.outOfRangeCount) 项超出这份报告里填写的参考区间。")
                         .foregroundStyle(Theme.danger)
@@ -185,8 +199,10 @@ struct ReportDetailView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.paper)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                moreMenu(report)
+            if macPaneActive {
+                ToolbarItem(placement: .primaryAction) {
+                    moreMenu(report)
+                }
             }
         }
     }

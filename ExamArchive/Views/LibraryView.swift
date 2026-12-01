@@ -28,17 +28,20 @@ struct LibraryTab: View {
 
 struct LibraryPlaceholder: View {
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 14) {
             Image(systemName: "doc.text")
-                .font(.system(size: 36))
+                .font(.system(size: 28, weight: .medium))
                 .foregroundStyle(Theme.accent)
+                .frame(width: 64, height: 64)
+                .background(Theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             Text("选一份档案")
-                .font(.title3.weight(.semibold))
-            Text("左边按日期排列。也可以从文件、相册或分享放进新的报告。")
-                .font(.callout)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(Theme.ink)
+            Text("中间按日期排列。点开一份后，原件、指标和识别文本会出现在这里，可以上下滚动看完。")
+                .font(.body)
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: 320)
+                .frame(maxWidth: 340)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.paper)
@@ -64,6 +67,7 @@ struct LibraryList: View {
     @Environment(ImportCoordinator.self) private var importer
     @Environment(CloudStatusMonitor.self) private var cloud
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.macPaneActive) private var macPaneActive
     @Query(sort: \ExamReport.examDate, order: .reverse) private var reports: [ExamReport]
     @State private var query = ""
     @State private var filter: LibraryFilter = .all
@@ -72,7 +76,11 @@ struct LibraryList: View {
 
     var body: some View {
         column
-        .toolbar { toolbar }
+        .toolbar {
+            if macPaneActive {
+                toolbar
+            }
+        }
         .confirmationDialog(
             "删除这份档案？",
             isPresented: Binding(
@@ -202,13 +210,7 @@ struct LibraryList: View {
                             Button {
                                 selection = report.recordID
                             } label: {
-                                ReportCard(report: report)
-                                    .overlay {
-                                        if selection == report.recordID {
-                                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                                .stroke(Theme.accent, lineWidth: 2)
-                                        }
-                                    }
+                                ReportCard(report: report, selected: selection == report.recordID)
                             }
                             .buttonStyle(.plain)
                             .contextMenu {
@@ -280,8 +282,8 @@ struct LibraryList: View {
             .font(.subheadline.weight(.medium))
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .foregroundStyle(selected ? Theme.accent : Theme.ink)
-            .background(selected ? Theme.accent.opacity(0.14) : Theme.card, in: Capsule())
+            .foregroundStyle(selected ? Color.white : Theme.ink)
+            .background(selected ? Theme.accent : Theme.card, in: Capsule())
             .overlay {
                 Capsule().stroke(selected ? Color.clear : Theme.line, lineWidth: 1)
             }
@@ -329,20 +331,22 @@ struct LibraryList: View {
     }
 
     private var emptyLibrary: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 18) {
             Image(systemName: "heart.text.square")
-                .font(.system(size: 40))
+                .font(.system(size: 34, weight: .medium))
                 .foregroundStyle(Theme.accent)
-                .frame(width: 84, height: 84)
+                .frame(width: 76, height: 76)
                 .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            Text("档案夹是空的")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(Theme.ink)
-            Text("把体检 PDF 或化验单照片放进来，对照原件改指标。想先看趋势，可以载入一套虚构演示数据。")
-                .font(.body)
-                .foregroundStyle(Theme.muted)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 420)
+            VStack(spacing: 8) {
+                Text("档案夹是空的")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+                Text("把体检 PDF 或化验单照片放进来，对照原件改指标。想先看趋势，可以载入一套虚构演示数据。")
+                    .font(.body)
+                    .foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 360)
+            }
             HStack(spacing: 10) {
                 Button("导入报告") { importer.showFiles = true }
                     .buttonStyle(.borderedProminent)
@@ -350,11 +354,11 @@ struct LibraryList: View {
                     .buttonStyle(.bordered)
             }
             Button("手动建档") { importer.beginManual() }
-                .font(.callout)
+                .font(.callout.weight(.medium))
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 36)
-        .padding(.horizontal, 12)
+        .padding(.vertical, 48)
+        .padding(.horizontal, 16)
     }
 
     private var cloudBanner: some View {
@@ -486,11 +490,12 @@ struct LibraryList: View {
 
 struct ReportCard: View {
     let report: ExamReport
+    var selected = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             dateBlock
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 7) {
                 HStack(spacing: 6) {
                     TypeChip(type: report.examType)
                     if report.isSample {
@@ -504,9 +509,10 @@ struct ReportCard: View {
                     Spacer(minLength: 0)
                 }
                 Text(report.title.isEmpty ? "未命名报告" : report.title)
-                    .font(.headline)
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(2)
+                    .multilineTextAlignment(.leading)
                 if !report.facilityName.isEmpty {
                     Text(report.facilityName)
                         .font(.subheadline)
@@ -525,21 +531,27 @@ struct ReportCard: View {
             }
             thumbnail
         }
-        .archiveCard()
+        .archiveCard(elevated: true)
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(selected ? Theme.accent : Color.clear, lineWidth: 2)
+        }
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private var dateBlock: some View {
         VStack(spacing: 0) {
             Text(Formatters.month(report.examDate))
-                .font(.caption.weight(.medium))
+                .font(.caption2.weight(.semibold))
             Text(Formatters.dayNumber(report.examDate))
-                .font(.title2.weight(.semibold))
+                .font(.title3.weight(.semibold))
             Text(Formatters.year(report.examDate))
                 .font(.caption2)
         }
         .foregroundStyle(Theme.accent)
-        .frame(width: 52)
+        .frame(width: 52, height: 64)
+        .background(Theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityLabel(Formatters.day(report.examDate))
     }
 

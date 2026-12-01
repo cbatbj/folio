@@ -1,5 +1,8 @@
 import SwiftUI
 import PhotosUI
+#if os(macOS)
+import AppKit
+#endif
 
 struct RootView: View {
     @Environment(ImportCoordinator.self) private var importer
@@ -146,36 +149,62 @@ struct MacShell: View {
     var body: some View {
         HStack(spacing: 0) {
             MacSidebar(section: $section)
-                .frame(width: 188)
+                .frame(width: 208)
             Divider()
-            switch section {
-            case .library:
-                LibraryList(selection: $reportID)
-                    .frame(minWidth: 280, idealWidth: 360, maxWidth: 440)
-                    .layoutPriority(0)
-                Divider()
-                Group {
-                    if let reportID {
-                        ReportDetailView(reportID: reportID, selection: $reportID)
-                    } else {
-                        LibraryPlaceholder()
-                    }
-                }
-                .frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
-                .layoutPriority(1)
-            case .trends:
+            ZStack {
+                libraryPanes
+                    .opacity(section == .library ? 1 : 0)
+                    .allowsHitTesting(section == .library)
+                    .accessibilityHidden(section != .library)
+                    .environment(\.macPaneActive, section == .library)
+                    .zIndex(section == .library ? 1 : 0)
                 MacTrendsPane()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            case .settings:
+                    .opacity(section == .trends ? 1 : 0)
+                    .allowsHitTesting(section == .trends)
+                    .accessibilityHidden(section != .trends)
+                    .environment(\.macPaneActive, section == .trends)
+                    .zIndex(section == .trends ? 1 : 0)
                 SettingsView()
-                    .formStyle(.grouped)
-                    .frame(maxWidth: 760, maxHeight: .infinity, alignment: .top)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Theme.paper)
+                    .opacity(section == .settings ? 1 : 0)
+                    .allowsHitTesting(section == .settings)
+                    .accessibilityHidden(section != .settings)
+                    .environment(\.macPaneActive, section == .settings)
+                    .zIndex(section == .settings ? 1 : 0)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .animation(.easeOut(duration: 0.16), value: section)
         }
         .frame(minWidth: 960, minHeight: 620)
         .background(Theme.paper)
+        .navigationTitle("体检档案")
+        .onAppear(perform: pinWindowTitle)
+        .onChange(of: section) { _, _ in pinWindowTitle() }
+        .onChange(of: reportID) { _, _ in pinWindowTitle() }
+    }
+
+    /// 档案列和详情一直留在视图树上，切走时只是藏起来。回来不用重新查询、解码缩略图或重建 PDF。
+    private var libraryPanes: some View {
+        HSplitView {
+            LibraryList(selection: $reportID)
+                .frame(minWidth: 280, idealWidth: 360, maxWidth: 520)
+            Group {
+                if let reportID {
+                    ReportDetailView(reportID: reportID, selection: $reportID)
+                } else {
+                    LibraryPlaceholder()
+                }
+            }
+            .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func pinWindowTitle() {
+        #if os(macOS)
+        for window in NSApplication.shared.windows where window.isVisible {
+            window.title = "体检档案"
+        }
+        #endif
     }
 }
 
@@ -183,30 +212,48 @@ private struct MacSidebar: View {
     @Binding var section: ShellSection
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("体检档案")
-                .font(.headline)
-                .foregroundStyle(Theme.ink)
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-                .padding(.bottom, 10)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 10) {
+                Image(systemName: "heart.text.square.fill")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 32, height: 32)
+                    .background(Theme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("体检档案")
+                        .font(.headline)
+                        .foregroundStyle(Theme.ink)
+                    Text("个人查看")
+                        .font(.caption2)
+                        .foregroundStyle(Theme.muted)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 18)
+            .padding(.bottom, 14)
             ForEach(ShellSection.allCases) { item in
+                let selected = section == item
                 Button {
                     section = item
                 } label: {
-                    Label(item.title, systemImage: item.symbol)
-                        .font(.body.weight(section == item ? .semibold : .regular))
-                        .foregroundStyle(Theme.ink)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 8)
-                        .background(
-                            section == item ? Theme.accent.opacity(0.16) : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        )
+                    HStack(spacing: 10) {
+                        Image(systemName: item.symbol)
+                            .font(.body.weight(.medium))
+                            .frame(width: 22)
+                        Text(item.title)
+                            .font(.body.weight(selected ? .semibold : .regular))
+                        Spacer(minLength: 0)
+                    }
+                    .foregroundStyle(selected ? Theme.accent : Theme.ink)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(
+                        selected ? Theme.accent.opacity(0.12) : Color.clear,
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
                 }
                 .buttonStyle(.plain)
-                .padding(.horizontal, 8)
+                .padding(.horizontal, 10)
             }
             Spacer(minLength: 0)
         }
